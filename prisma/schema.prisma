@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ProspectStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  PURGED
+}
+
+model Prospect {
+  id                 String         @id @default(cuid())
+  name               String
+  email              String         @unique
+  phone              String         @unique
+  status             ProspectStatus @default(PENDING_VERIFICATION)
+  position           Int?
+  emailVerified      Boolean        @default(false)
+  phoneVerified      Boolean        @default(false)
+  lastConfirmedAt    DateTime?
+  reconfirmSentAt    DateTime?
+  purgedAt           DateTime?
+  purgeReason        String?
+  restoredAt         DateTime?
+  restoreReason      String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  otpCodes           OtpCode[]
+  confirmTokens      ConfirmToken[]
+  auditLogs          AuditLog[]
+
+  @@index([status])
+  @@index([lastConfirmedAt])
+  @@index([reconfirmSentAt])
+}
+
+model OtpCode {
+  id         String    @id @default(cuid())
+  prospectId String
+  prospect   Prospect  @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+  type       OtpType
+  code       String
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([prospectId, type])
+}
+
+enum OtpType {
+  EMAIL
+  SMS
+}
+
+model ConfirmToken {
+  id         String    @id @default(cuid())
+  prospectId String
+  prospect   Prospect  @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+  token      String    @unique @default(cuid())
+  type       TokenType
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([token])
+  @@index([prospectId])
+}
+
+enum TokenType {
+  RECONFIRM
+}
+
+model AuditLog {
+  id         String    @id @default(cuid())
+  prospectId String?
+  prospect   Prospect? @relation(fields: [prospectId], references: [id], onDelete: SetNull)
+  event      String
+  actor      String    @default("system")
+  metadata   Json?
+  createdAt  DateTime  @default(now())
+
+  @@index([prospectId])
+  @@index([event])
+  @@index([createdAt])
+}

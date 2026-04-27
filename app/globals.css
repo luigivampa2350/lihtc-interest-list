@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-white/70 backdrop-blur-xl border border-white/40 shadow-xl shadow-black/5;
+  }
+  .glass-dark {
+    @apply bg-black/40 backdrop-blur-xl border border-white/10;
+  }
+  .input-field {
+    @apply w-full px-4 py-3.5 text-[15px] text-[#1d1d1f] bg-white border border-[#D2D2D7] rounded-[10px]
+           placeholder-[#aeaeb2] focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30 focus:border-[#0071e3]
+           transition-all duration-150;
+  }
+  .btn-primary {
+    @apply w-full py-3.5 px-6 bg-[#0071e3] hover:bg-[#0077ed] active:bg-[#006ecc]
+           text-white font-semibold text-[15px] rounded-[980px] transition-all duration-150
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-ghost {
+    @apply py-3 px-6 text-[#0071e3] font-medium text-[15px] rounded-[980px]
+           hover:bg-[#0071e3]/10 transition-all duration-150;
+  }
+  .label {
+    @apply block text-[13px] font-medium text-[#6e6e73] mb-1.5;
+  }
+  .error-text {
+    @apply text-[13px] text-[#ff3b30] mt-1.5;
+  }
+}
